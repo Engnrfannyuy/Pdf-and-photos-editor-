@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Soft cozy palette body centered inside 66dp safe zone -->
+    <path
+        android:fillColor="#FFEDCBB5"
+        android:strokeColor="#FF3C2F2F"
+        android:strokeWidth="2.8"
+        android:strokeLineJoin="round"
+        android:pathData="M54,28 C37,28 24,40 24,55 C24,70 36,80 51,80 C55,80 58,77 58,73 C58,71 57,69 56,68 C55,66 56,64 58,64 L64,64 C75,64 84,56 84,46 C84,36 70,28 54,28 Z" />
+    <!-- Subtle inner highlight sheen -->
+    <path
+        android:fillColor="#55FFFFFF"
+        android:pathData="M52,32 C39,32 29,41 29,52 C29,53 31,52 32,49 C35,41 44,35 55,34 C57,34 56,32 52,32 Z" />
+    <!-- Thumb hole -->
+    <path
+        android:fillColor="#FFF6CBC1"
+        android:strokeColor="#FF3C2F2F"
+        android:strokeWidth="2.4"
+        android:pathData="M67,56m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0" />
+    <!-- Paint dot: Blush coral -->
+    <path
+        android:fillColor="#FFF59B95"
+        android:strokeColor="#FF3C2F2F"
+        android:strokeWidth="1.6"
+        android:pathData="M39,47m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <!-- Paint dot: Butter yellow -->
+    <path
+        android:fillColor="#FFF7DC82"
+        android:strokeColor="#FF3C2F2F"
+        android:strokeWidth="1.6"
+        android:pathData="M52,39m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <!-- Paint dot: Matcha mint -->
+    <path
+        android:fillColor="#FFA3D6C4"
+        android:strokeColor="#FF3C2F2F"
+        android:strokeWidth="1.6"
+        android:pathData="M67,41m-4.8,0a4.8,4.8 0,1 1,9.6 0a4.8,4.8 0,1 1,-9.6 0" />
+    <!-- Paint dot: Lavender -->
+    <path
+        android:fillColor="#FFC9B8F0"
+        android:strokeColor="#FF3C2F2F"
+        android:strokeWidth="1.6"
+        android:pathData="M37,61m-4.8,0a4.8,4.8 0,1 1,9.6 0a4.8,4.8 0,1 1,-9.6 0" />
+    <!-- Paint dot: Cream ivory -->
+    <path
+        android:fillColor="#FFFFFBF7"
+        android:strokeColor="#FF3C2F2F"
+        android:strokeWidth="1.6"
+        android:pathData="M48,70m-4.2,0a4.2,4.2 0,1 1,8.4 0a4.2,4.2 0,1 1,-8.4 0" />
+    <!-- Cute tiny sparkle top right -->
+    <path
+        android:fillColor="#FFFFE89E"
+        android:pathData="M81,25 L82.8,29.2 L87,31 L82.8,32.8 L81,37 L79.2,32.8 L75,31 L79.2,29.2 Z" />
+</vector>

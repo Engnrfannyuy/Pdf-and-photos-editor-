@@ -1,0 +1,126 @@
+name: Build & Publish APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x gradlew
+
+      - name: Ensure .env exists for Secrets Gradle Plugin
+        run: |
+          if [ ! -f .env ] && [ -f .env.example ]; then
+            cp .env.example .env
+          fi
+
+      - name: Determine signing mode
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/my-upload-key.jks"
+            echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "Signed release keystore detected."
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            if [ -f debug.keystore.base64 ] && [ ! -f debug.keystore ]; then
+              base64 --decode debug.keystore.base64 > debug.keystore
+            fi
+            if [ ! -f debug.keystore ]; then
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+            echo "No release keystore secrets found; building installable APK signed with debug keystore."
+          fi
+
+      - name: Build Signed Release APK
+        if: steps.signing.outputs.mode == 'release'
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk PastelStudio-release.apk
+          echo "apk_path=PastelStudio-release.apk" >> "$GITHUB_OUTPUT"
+          echo "apk_name=PastelStudio-release.apk" >> "$GITHUB_ENV"
+        id: build_release
+
+      - name: Build Installable APK (no release secrets set)
+        if: steps.signing.outputs.mode == 'debug'
+        run: |
+          ./gradlew :app:assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk PastelStudio-debug.apk
+          echo "apk_name=PastelStudio-debug.apk" >> "$GITHUB_ENV"
+
+      - name: Clean up decoded release keystore
+        if: always() && steps.signing.outputs.mode == 'release'
+        run: rm -f "$GITHUB_WORKSPACE/my-upload-key.jks"
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PastelStudio-APK
+          path: ${{ env.apk_name }}
+          retention-days: 90
+
+      - name: Resolve release tag
+        id: release_tag
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+            echo "name=Pastel Studio ${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=latest" >> "$GITHUB_OUTPUT"
+            echo "name=Pastel Studio (Latest Build)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish downloadable APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_tag.outputs.tag }}
+          name: ${{ steps.release_tag.outputs.name }}
+          body: |
+            Download **${{ env.apk_name }}** below to install Pastel Studio on Android.
+
+            - Build mode: `${{ steps.signing.outputs.mode }}`
+            - Commit: `${{ github.sha }}`
+          files: ${{ env.apk_name }}
+          make_latest: "true"

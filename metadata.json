@@ -1,0 +1,6 @@
+{
+  "name": "Pastel Studio",
+  "description": "Cozy pocket creative suite featuring a Status Saver, PDF Reader & Editor, and Cute Image Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
